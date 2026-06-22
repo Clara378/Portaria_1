@@ -1,144 +1,113 @@
-<!doctype html>
-<html lang="pt-BR">
-<%- include('./partials/head') %>
+<!DOCTYPE html>
+<html lang="pt-br">
 
-  <body>
-    <header class="bg-primary text-white d-flex flex-row p-3 shadow">
-      <div class="flex-grow-1">
-        <h1 class="fs-3">
-          <i class="bi bi-shield-lock-fill"></i> Sistema de Portaria - Cadastro de Acessos
-        </h1>
-      </div>
-      <div class="flex-grow-1 d-flex flex-row-reverse">
-        <button type="button" class="btn btn-outline-light">
-          <i class="bi bi-person-circle"></i> Painel Administrativo
-        </button>
-      </div>
-    </header>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portaria Digital</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
 
-    <main class="container d-flex flex-column">
-      <div class="d-flex gap-3 my-3">
-        <button type="button" class="btn btn-success" onclick="abrirModalCadastro()">
-          <i class="bi bi-person-plus-fill"></i> Registrar Novo Visitante/Morador
-        </button>
-      </div>
+<body>
 
-      <div class="table-responsive shadow-sm">
-        <table class="table table-hover align-middle">
-          <thead class="table-dark">
-            <tr>
-              <th scope="col">#</th>
-              <th scope="col">Nome Completo</th>
-              <th scope="col">Documento (CPF)</th>
-              <th scope="col" class="text-center">Ações</th>
-            </tr>
-          </thead>
-          <tbody>
-            <% dados.forEach((pessoa, indice)=> { %>
-              <tr>
-                <th scope="row"><%= indice + 1 %></th>
-                <td><%= pessoa.nome %></td>
-                <td><%= pessoa.cpf %></td>
-                <td class="text-center">
-                  <button type="button" class="btn btn-sm btn-warning"
-                    onclick="editarPessoa('<%= pessoa.id %>', '<%= pessoa.nome %>', '<%= pessoa.cpf %>')">
-                    <i class="bi bi-pencil-square"></i> Atualizar
-                  </button>
-                </td>
-              </tr>
-            <% }); %>
-          </tbody>
-        </table>
-      </div>
-    </main>
+    <% if (query.erro) { %>
+    <div class="alert alert-danger alert-dismissible fade show">
+        <%= query.erro %>
+    </div>
+    <% } %>
 
-    <div class="modal fade" id="modalPortaria" tabindex="-1" aria-hidden="true" data-tipoacao="cadastrar">
-      <div class="modal-dialog">
-        <div class="modal-content">
-          <div class="modal-header bg-primary text-white">
-            <h1 class="modal-title fs-5" id="modalTitulo">Registrar Entrada</h1>
-            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-          </div>
-          <div class="modal-body">
-            <div class="mb-3">
-              <label for="nomePessoa" class="form-label font-weight-bold">Nome do Visitante/Morador</label>
-              <input type="text" class="form-control" id="nomePessoa" placeholder="Ex: João Silva" />
+    <% if (query.sucesso) { %>
+    <div class="alert alert-success alert-dismissible fade show">
+        <%= query.sucesso %>
+    </div>
+    <% } %>
+
+    <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom shadow-sm mb-5">
+        <div class="container">
+            <a class="navbar-brand fw-bold text-dark" href="/">
+                <span class="text-secondary">Portaria</span>Digital
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link active fw-semibold" href="/">Pessoas</a>
+                <a class="nav-link text-muted" href="/registro">Registrar Entrada/Saída</a>
+                <a class="nav-link text-muted" href="/historico">Histórico</a>
             </div>
-            <div class="mb-3">
-              <label for="cpfPessoa" class="form-label font-weight-bold">CPF</label>
-              <input type="text" class="form-control" id="cpfPessoa" placeholder="000.000.000-00" />
-            </div>
-          </div>
-          <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
-            <button id="btn-salvar" type="button" class="btn btn-primary">Confirmar Registro</button>
-          </div>
         </div>
-      </div>
+    </nav>
+
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+
+                <h4 class="mb-4 text-secondary fw-light">Gestão de Portaria</h4>
+
+                <div class="card mb-5 border-0 shadow-sm">
+                    <div class="card-header bg-white py-3 border-bottom-0">
+                        <h6 class="mb-0 fw-bold text-muted">CADASTRAR NOVA PESSOA</h6>
+                    </div>
+
+                    <div class="card-body p-4">
+                        <form action="/adicionar" method="POST" class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label small text-uppercase text-muted fw-bold">Nome Completo</label>
+                                <input type="text" name="Nome" class="form-control bg-light border-0 py-2" placeholder="Digite o nome..." required>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label small text-uppercase text-muted fw-bold">CPF</label>
+                                <input type="text" name="CPF" class="form-control bg-light border-0 py-2" placeholder="000.000.000-00" required>
+                            </div>
+
+                            <div class="col-md-2 d-flex align-items-end">
+                                <button type="submit" class="btn btn-outline-dark w-100 py-2 fw-bold">Salvar</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-white py-3 border-bottom-0">
+                        <h6 class="mb-0 fw-bold text-muted">REGISTROS ATIVOS</h6>
+                    </div>
+
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr class="text-muted small text-uppercase">
+                                        <th class="ps-4 py-3">ID</th>
+                                        <th class="py-3">Nome</th>
+                                        <th class="py-3 text-end pe-4">CPF</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <% if (dados) { %>
+                                        <% dados.forEach(pessoa => { %>
+                                            <tr>
+                                                <td class="ps-4 text-muted small">#<%= pessoa.id %></td>
+                                                <td class="fw-semibold text-dark"><%= pessoa.Nome %></td>
+                                                <td class="text-end pe-4 text-secondary"><%= pessoa.CPF %></td>
+                                            </tr>
+                                        <% }) %>
+                                    <% } else { %>
+                                        <tr>
+                                            <td colspan="3" class="text-center py-5 text-muted">
+                                                <p class="mb-0">Nenhum registro encontrado.</p>
+                                            </td>
+                                        </tr>
+                                    <% } %>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/alert.js"></script>
+</body>
 
-    <script>
-      // Seleciona o elemento do modal e inicializa o objeto do Bootstrap
-      const modalElement = document.getElementById("modalPortaria");
-      const modal = new bootstrap.Modal(modalElement);
-      const btnSalvar = document.getElementById("btn-salvar");
-
-      // Função: Prepara o formulário para um NOVO cadastro
-      function abrirModalCadastro() {
-        document.getElementById("modalTitulo").innerText = "Registrar Nova Entrada";
-        document.getElementById("nomePessoa").value = ""; // Limpa campo nome
-        document.getElementById("cpfPessoa").value = "";  // Limpa campo CPF
-        modalElement.dataset.tipoacao = "cadastrar";      // Define o modo como cadastro
-        modal.show(); // Abre o modal
-      }
-
-      // Função: Prepara o formulário com dados existentes para EDIÇÃO
-      function editarPessoa(id, nome, cpf) {
-        document.getElementById("modalTitulo").innerText = "Atualizar Cadastro";
-        document.getElementById("nomePessoa").value = nome; // Preenche nome
-        document.getElementById("cpfPessoa").value = cpf;   // Preenche CPF
-        modalElement.dataset.tipoacao = "editar";           // Define o modo como edição
-        modalElement.dataset.idPessoa = id;                 // Armazena o ID no HTML para usar depois
-        modal.show(); // Abre o modal
-      }
-
-      // Evento de clique no botão "Confirmar Registro" (Salvar)
-      btnSalvar.addEventListener("click", () => {
-        const acao = modalElement.dataset.tipoacao; // Verifica se é cadastrar ou editar
-        
-        // Cria o objeto de dados combinando os campos do formulário
-        // Esses nomes (nomePessoa, cpfPessoa) devem ser os mesmos que seu Controller espera no req.body
-        const dadosPessoa = {
-          nomePessoa: document.getElementById("nomePessoa").value,
-          cpfPessoa: document.getElementById("cpfPessoa").value
-        };
-
-        // Se a ação for editar, inclui o ID no objeto para o Model saber quem atualizar no WHERE
-        if (acao === 'editar') {
-          dadosPessoa.id = modalElement.dataset.idPessoa;
-        }
-
-        // Define a URL baseada na ação (rotas configuradas no seu router.js)
-        const rotaFinal = acao === 'cadastrar' ? '/cadastrar' : '/editar';
-
-        // Faz a chamada para o servidor (Back-end)
-        fetch(rotaFinal, {
-          method: 'POST', // Geralmente POST para cadastrar e POST ou PATCH para editar
-          body: JSON.stringify(dadosPessoa), // Converte o objeto JS para JSON
-          headers: { 'Content-type': 'application/json' }, // Avisa o servidor que está enviando JSON
-        })
-        .then(res => {
-          if (res.ok) {
-            modal.hide();      // Fecha o modal se deu certo
-            location.reload(); // Recarrega a página para mostrar os novos dados na tabela
-          } else {
-            alert("Erro ao processar o registro na Portaria.");
-          }
-        })
-        .catch(err => console.error("Erro na comunicação com o servidor:", err));
-      });
-    </script>
-  </body>
 </html>

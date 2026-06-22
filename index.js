@@ -1,13 +1,10 @@
-// importações de bibliotecas e configurações básicas
 const http = require("http");
 const morgan = require("morgan");
 const express = require("express");
-const router = express.Router();
 const app = express();
 require("dotenv").config();
 
 const portariaRoutes = require("./routes/portaria.router.js");
-
 
 app.use(morgan("dev"));
 app.set("views", "./views");
@@ -18,8 +15,7 @@ app.use(express.json());
 
 app.use("/", portariaRoutes);
 
-
-const porta = 3000
+const porta = 3000;
 
 app.listen(porta, () => {
   console.log("Servidor rodando");
